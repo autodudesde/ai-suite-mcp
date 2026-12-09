@@ -326,7 +326,7 @@ abstract class AbstractTranslateTool extends AbstractAiTool
             'uuid' => $uuid,
             'deepl_glossary_id' => $glossary['glossar_uuid'] ?? '',
             'global_instructions' => $globalInstructions,
-        ], ['translate' => $model], strtoupper($targetLanguage));
+        ], ['translate' => $model], strtoupper($targetLanguage), pageId: $recordPageId);
 
         $translationResults = $result['translationResults'] ?? [];
         if (\is_string($translationResults)) {

@@ -108,6 +108,7 @@ class BatchGenerateMetadataTool extends AbstractAiTool
                 'createMetadata',
                 ['text'],
                 ['text' => 'AI models for metadata generation'],
+                pageId: (int) ($pageIds[0] ?? 0),
             );
 
             foreach ($modelsResult->content as $content) {
@@ -196,6 +197,7 @@ class BatchGenerateMetadataTool extends AbstractAiTool
                 '',
                 strtoupper($langIsoCode),
                 ['text' => $model],
+                pageId: (int) ($pageIds[0] ?? 0),
             );
 
             if ('Error' === $serverResult->getType()) {

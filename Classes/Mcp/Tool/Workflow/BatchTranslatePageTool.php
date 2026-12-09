@@ -110,6 +110,7 @@ class BatchTranslatePageTool extends AbstractAiTool
                 'translate',
                 ['text'],
                 ['text' => 'Translation models'],
+                pageId: (int) ($pageIds[0] ?? 0),
             );
 
             foreach ($modelsResult->content as $content) {

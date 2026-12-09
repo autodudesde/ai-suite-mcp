@@ -16,6 +16,22 @@
                 <source>The AI model "%s" is not available for your user group. Available models: %s</source>
                 <target>Das KI-Modell „%s“ ist für deine Benutzergruppe nicht verfügbar. Verfügbare Modelle: %s</target>
             </trans-unit>
+            <trans-unit id="aiSuite.mcp.hint.model_list_unavailable">
+                <source>Could not fetch available models. The AI Suite Server may be temporarily unavailable.</source>
+                <target>Die verfügbaren Modelle konnten nicht abgerufen werden. Der AI Suite Server ist möglicherweise vorübergehend nicht erreichbar.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.mcp.hint.no_models_available">
+                <source>No models available. Check your backend user permissions.</source>
+                <target>Keine Modelle verfügbar. Prüfe die Rechte deines Backend-Benutzers.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.mcp.hint.no_vision_model">
+                <source>No vision model is available: file metadata needs a model that can see the image. Ask an administrator to grant a vision model to your backend group, or describe the image yourself and write the metadata with writeRecords.</source>
+                <target>Es ist kein Bildmodell verfügbar: Für Dateimetadaten braucht es ein Modell, das das Bild sehen kann. Bitte einen Administrator, deiner Backend-Gruppe ein Bildmodell freizugeben, oder beschreibe das Bild selbst und schreibe die Metadaten mit writeRecords.</target>
+            </trans-unit>
+            <trans-unit id="aiSuite.mcp.hint.no_vision_model_batch">
+                <source>No vision model is available, so Option 1 is not possible: file metadata needs a model that can see the image. Use Option 2, or ask an administrator to grant a vision model to your backend group.</source>
+                <target>Es ist kein Bildmodell verfügbar, daher ist Option 1 nicht möglich: Für Dateimetadaten braucht es ein Modell, das das Bild sehen kann. Nutze Option 2 oder bitte einen Administrator, deiner Backend-Gruppe ein Bildmodell freizugeben.</target>
+            </trans-unit>
             <trans-unit id="aiSuite.mcp.hint.page_access">
                 <source>Page %d is outside your accessible page tree. You can work with pages in your assigned web mounts.</source>
                 <target>Seite %d liegt außerhalb deines zugänglichen Seitenbaums. Du kannst mit Seiten in deinen zugewiesenen Einstiegspunkten arbeiten.</target>
@@ -235,8 +251,8 @@
                 <target>MCP-Bereinigung (letzter Lauf)</target>
             </trans-unit>
             <trans-unit id="aiSuite.mcp.status.cleanup.message">
-                <source>ai-suite-mcp:cleanup has not run in the last two days. Without it, expired and revoked OAuth tokens stay in the database beyond their 30-day retention, together with unused client registrations and old session files. Schedule it daily, in the Scheduler or as a cron job.</source>
-                <target>ai-suite-mcp:cleanup ist in den letzten zwei Tagen nicht gelaufen. Ohne diesen Befehl bleiben abgelaufene und widerrufene OAuth-Tokens über ihre Löschfrist von 30 Tagen hinaus in der Datenbank, ebenso ungenutzte Client-Registrierungen und alte Session-Dateien. Plane ihn täglich ein, im Scheduler oder als Cronjob.</target>
+                <source>ai-suite-mcp:cleanup has not run in the last two days. Without it, expired and revoked OAuth tokens stay in the database beyond their 30-day retention, together with unused client registrations and old session files. Schedule it at least hourly, in the Scheduler or as a cron job.</source>
+                <target>ai-suite-mcp:cleanup ist in den letzten zwei Tagen nicht gelaufen. Ohne diesen Befehl bleiben abgelaufene und widerrufene OAuth-Tokens über ihre Löschfrist von 30 Tagen hinaus in der Datenbank, ebenso ungenutzte Client-Registrierungen und alte Session-Dateien. Plane ihn mindestens stündlich ein, im Scheduler oder als Cronjob.</target>
             </trans-unit>
             <trans-unit id="aiSuite.mcp.status.environment.title">
                 <source>MCP Environment</source>

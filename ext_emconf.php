@@ -8,11 +8,11 @@ $EM_CONF['ai_suite_mcp'] = [
     'author_email' => 'service@autodudes.de',
     'author_company' => 'AutoDudes',
     'state' => 'beta',
-    'version' => '0.13.1',
+    'version' => '0.14.0',
     'constraints' => [
         'depends' => [
             'typo3' => '12.4.11 - 14.3.99',
-            'ai_suite' => '12.26.0-14.99.99',
+            'ai_suite' => '12.28.0-14.99.99',
             'workspaces' => '12.4.11 - 14.3.99',
             'reports' => '12.4.11 - 14.3.99',
         ],

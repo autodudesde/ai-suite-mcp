@@ -73,7 +73,7 @@ class GenerateImageTool extends AbstractAiTool
         $model = (string) ($params['model'] ?? '');
 
         if ('' === $model) {
-            return $this->listModels();
+            return $this->listModels((int) ($params['pageId'] ?? 0));
         }
 
         $this->permissionService->validateModelAccess($model);
@@ -109,7 +109,7 @@ class GenerateImageTool extends AbstractAiTool
             'global_instructions' => $globalInstructions,
             'size' => $params['size'] ?? '1024x1024',
             'targetFolder' => $targetFolder,
-        ], ['image' => $model], $langIsoCode, $prompt);
+        ], ['image' => $model], $langIsoCode, $prompt, $pageId);
 
         $images = $result['images'] ?? [];
         $imageTitles = $result['imageTitles'] ?? [];
@@ -179,14 +179,19 @@ class GenerateImageTool extends AbstractAiTool
         ]), $result);
     }
 
-    private function listModels(): CallToolResult
+    private function listModels(int $pageId): CallToolResult
     {
+        if ($pageId > 0) {
+            $this->recordAccess->assertPagePerm($pageId, Permission::PAGE_SHOW);
+        }
+
         return $this->listAvailableModels(
             $this->libraryService,
             GenerationLibraryEnumeration::IMAGE,
             'createImage',
             ['image'],
             ['image' => 'Image generation models'],
+            pageId: $pageId,
         );
     }
 

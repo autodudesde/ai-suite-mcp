@@ -13,6 +13,18 @@
             <trans-unit id="aiSuite.mcp.hint.model_not_available">
                 <source>The AI model "%s" is not available for your user group. Available models: %s</source>
             </trans-unit>
+            <trans-unit id="aiSuite.mcp.hint.model_list_unavailable">
+                <source>Could not fetch available models. The AI Suite Server may be temporarily unavailable.</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.mcp.hint.no_models_available">
+                <source>No models available. Check your backend user permissions.</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.mcp.hint.no_vision_model">
+                <source>No vision model is available: file metadata needs a model that can see the image. Ask an administrator to grant a vision model to your backend group, or describe the image yourself and write the metadata with writeRecords.</source>
+            </trans-unit>
+            <trans-unit id="aiSuite.mcp.hint.no_vision_model_batch">
+                <source>No vision model is available, so Option 1 is not possible: file metadata needs a model that can see the image. Use Option 2, or ask an administrator to grant a vision model to your backend group.</source>
+            </trans-unit>
             <trans-unit id="aiSuite.mcp.hint.page_access">
                 <source>Page %d is outside your accessible page tree. You can work with pages in your assigned web mounts.</source>
             </trans-unit>
@@ -180,7 +192,7 @@
                 <source>MCP cleanup (last run)</source>
             </trans-unit>
             <trans-unit id="aiSuite.mcp.status.cleanup.message">
-                <source>ai-suite-mcp:cleanup has not run in the last two days. Without it, expired and revoked OAuth tokens stay in the database beyond their 30-day retention, together with unused client registrations and old session files. Schedule it daily, in the Scheduler or as a cron job.</source>
+                <source>ai-suite-mcp:cleanup has not run in the last two days. Without it, expired and revoked OAuth tokens stay in the database beyond their 30-day retention, together with unused client registrations and old session files. Schedule it at least hourly, in the Scheduler or as a cron job.</source>
             </trans-unit>
             <trans-unit id="aiSuite.mcp.status.environment.title">
                 <source>MCP Environment</source>

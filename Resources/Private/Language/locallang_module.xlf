@@ -186,6 +186,54 @@
             <trans-unit id="aiSuite.module.mcp.workspace.numbered">
                 <source>Workspace %d</source>
             </trans-unit>
+            <trans-unit id="mcp.onboarding.label">
+                <source>AI clients (MCP)</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.title">
+                <source>Connect AI clients such as Claude or ChatGPT?</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.description">
+                <source>With the MCP server, your users work on TYPO3 content straight from an AI chat, with their own backend permissions.</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.question.enable">
+                <source>Activate the MCP server</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.question.enable.description">
+                <source>While it is off, the MCP endpoint answers no request.</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.question.writeMode">
+                <source>How should changes arrive?</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.option.workspace">
+                <source>As a draft first</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.option.workspace.description">
+                <source>Changes land in a workspace and go live only once someone publishes them.</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.option.live">
+                <source>Live right away</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.option.live.description">
+                <source>Changes are visible on the website immediately.</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.question.rawHtml">
+                <source>Allow HTML and JavaScript in code fields</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.question.rawHtml.description">
+                <source>Lets an AI client write markup into unfiltered code fields, which ends up on the website as it is. Only switch it on if you trust everyone who uses the MCP server.</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.note.permission">
+                <source>Users additionally need the permission to use the MCP server. It is part of "Everything" in the users step, or you tick it under "Custom" in the area "AI clients (MCP)".</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.summary.workspace">
+                <source>MCP server: on, changes arrive as a draft</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.summary.live">
+                <source>MCP server: on, changes go live right away</source>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.summary.off">
+                <source>MCP server: off</source>
+            </trans-unit>
         </body>
     </file>
 </xliff>

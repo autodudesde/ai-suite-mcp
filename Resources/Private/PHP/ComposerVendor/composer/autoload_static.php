@@ -33,6 +33,7 @@ class ComposerStaticInitAiSuiteMcpClassicBundle
         'Mcp\\Client\\Auth\\Discovery\\MetadataDiscovery' => __DIR__ . '/..' . '/logiscape/mcp-sdk-php/src/Client/Auth/Discovery/MetadataDiscovery.php',
         'Mcp\\Client\\Auth\\Discovery\\ProtectedResourceMetadata' => __DIR__ . '/..' . '/logiscape/mcp-sdk-php/src/Client/Auth/Discovery/ProtectedResourceMetadata.php',
         'Mcp\\Client\\Auth\\Exception\\AuthorizationRedirectException' => __DIR__ . '/..' . '/logiscape/mcp-sdk-php/src/Client/Auth/Exception/AuthorizationRedirectException.php',
+        'Mcp\\Client\\Auth\\HttpUrl' => __DIR__ . '/..' . '/logiscape/mcp-sdk-php/src/Client/Auth/HttpUrl.php',
         'Mcp\\Client\\Auth\\Jwt\\ClientAssertionJwt' => __DIR__ . '/..' . '/logiscape/mcp-sdk-php/src/Client/Auth/Jwt/ClientAssertionJwt.php',
         'Mcp\\Client\\Auth\\OAuthClient' => __DIR__ . '/..' . '/logiscape/mcp-sdk-php/src/Client/Auth/OAuthClient.php',
         'Mcp\\Client\\Auth\\OAuthClientInterface' => __DIR__ . '/..' . '/logiscape/mcp-sdk-php/src/Client/Auth/OAuthClientInterface.php',

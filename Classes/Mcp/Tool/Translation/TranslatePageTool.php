@@ -164,7 +164,7 @@ class TranslatePageTool extends AbstractTranslateTool implements SelfTranslating
             'whole_page_mode' => true,
             'scope' => 'page',
             'global_instructions' => $globalInstructions,
-        ], ['translate' => $model], strtoupper($targetLanguage));
+        ], ['translate' => $model], strtoupper($targetLanguage), pageId: $pageId);
 
         $translationResults = $result['translationResults'] ?? [];
         if (\is_string($translationResults)) {

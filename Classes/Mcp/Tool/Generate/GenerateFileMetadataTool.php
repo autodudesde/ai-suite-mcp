@@ -147,16 +147,16 @@ class GenerateFileMetadataTool extends AbstractAiTool
 
         $libraries = $librariesAnswer->getResponseData()['textGenerationLibraries'] ?? [];
         $filtered = $this->libraryService->prepareLibraries(
-            array_filter($libraries, fn ($lib) => in_array($lib['model_identifier'] ?? '', ['Vision', 'MittwaldMinistral14BVision'], true)),
+            array_filter($libraries, static fn ($lib): bool => is_array($lib) && LibraryService::isVisionLibrary($lib)),
         );
 
         if (empty($filtered)) {
-            $filtered = $this->libraryService->prepareLibraries($libraries);
-        }
-
-        if (empty($filtered)) {
             return new CallToolResult(
-                [new TextContent('No models available. Check your backend user permissions.')],
+                [new TextContent($this->translateOrFallback(
+                    'hint.no_vision_model',
+                    [],
+                    'No vision model is available: file metadata needs a model that can see the image. Ask an administrator to grant a vision model to your backend group, or describe the image yourself and write the metadata with writeRecords.',
+                ))],
             );
         }
 

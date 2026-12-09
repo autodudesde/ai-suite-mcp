@@ -6,6 +6,7 @@ namespace AutoDudes\AiSuiteMcp\Mcp\Service;
 
 use AutoDudes\AiSuite\Service\TcaCompatibilityService;
 use AutoDudes\AiSuiteMcp\Domain\Repository\RecordRepository;
+use AutoDudes\AiSuiteMcp\Mcp\Exception\InvalidParameterException;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Type\Bitmask\Permission;
 
@@ -13,6 +14,11 @@ class RecordSelectionService
 {
     public const MISSING_SCOPE = 'Provide uid, pid, rootPageId, or filters. rootPageId reads a whole subtree in one call, '
         .'and a filter of "" finds records whose field is empty, e.g. {"seo_title": ""}.';
+
+    private const SCOPE_FIELDS = ['uid', 'pid'];
+
+    private const SCOPE_FIELD_FILTER = '`%s` is not a filter field. Pass a page as the `pid` parameter (the records on that page) '
+        .'or as `rootPageId` (that page and everything below it), and one record as the `uid` parameter.';
 
     public function __construct(
         private readonly RecordAccessService $recordAccess,
@@ -36,6 +42,11 @@ class RecordSelectionService
         }
 
         $this->recordAccess->validateTableReadAccess($table);
+
+        $sanitizedFilters = $this->validFilters($table, $filters);
+        if (is_string($sanitizedFilters)) {
+            return $sanitizedFilters;
+        }
 
         $beUser = $GLOBALS['BE_USER'] ?? null;
         $beUser = $beUser instanceof BackendUserAuthentication ? $beUser : null;
@@ -90,13 +101,6 @@ class RecordSelectionService
             }
         }
 
-        $sanitizedFilters = [];
-        foreach ($filters as $field => $value) {
-            if (is_string($field) && $this->recordAccess->canAccessField($table, $field)) {
-                $sanitizedFilters[$field] = $value;
-            }
-        }
-
         $uids = $this->recordRepository->findUidsByCriteria(
             $table,
             $pid,
@@ -125,5 +129,30 @@ class RecordSelectionService
             },
             'note' => null,
         ];
+    }
+
+    /**
+     * @param array<mixed> $filters
+     *
+     * @return array<string, mixed>|string
+     */
+    private function validFilters(string $table, array $filters): array|string
+    {
+        $named = [];
+        foreach ($filters as $field => $value) {
+            if (!is_string($field)) {
+                return 'filters takes field names as keys, e.g. {"header": "Welcome"}.';
+            }
+            if (in_array($field, self::SCOPE_FIELDS, true)) {
+                return sprintf(self::SCOPE_FIELD_FILTER, $field);
+            }
+            $named[$field] = $value;
+        }
+
+        try {
+            return $this->recordAccess->filterAccessibleFields($table, $named);
+        } catch (InvalidParameterException $e) {
+            return $e->getMessage();
+        }
     }
 }

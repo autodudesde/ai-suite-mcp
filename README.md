@@ -4,7 +4,7 @@
 
 An MCP (Model Context Protocol) server for **TYPO3**. It connects Claude Desktop, Claude.ai, ChatGPT, MCP Inspector and other MCP-compatible clients directly to your TYPO3 backend, so the model can walk the page tree, read and search content, and create or edit records through DataHandler, as the logged-in backend user, with that user's permissions.
 
-[AI Suite](https://www.autodudes.de/) is the technical foundation this builds on: it ships the extension infrastructure, the backend-group permission model, the TYPO3 version-compatibility layer and the shared services. It is a hard dependency (`autodudes/ai-suite` `^12.26.0 || ^13.20.0 || ^14.8.0`) and Composer pulls it in for you.
+[AI Suite](https://www.autodudes.de/) is the technical foundation this builds on: it ships the extension infrastructure, the backend-group permission model, the TYPO3 version-compatibility layer and the shared services. It is a hard dependency (`autodudes/ai-suite` `^12.28.0 || ^13.22.0 || ^14.10.0`) and Composer pulls it in for you.
 
 **What it is not is a paywall.** The MCP server is useful on its own, with no AI Suite account, no API key and no credits: your MCP client already brings the model that does the thinking. AI Suite's own AI providers (OpenAI, Anthropic, Mittwald AI, IONOS AI Model Hub incl. Flux, DeepL, Google Translate, Midjourney, …) are an *optional* add-on for the twelve tools that generate, translate or audit server-side.
 
@@ -63,7 +63,7 @@ These tools delegate the actual generation / translation to the parent AI Suite 
 | **Image generation** | `generateImage` | GPT-Image (OpenAI), Midjourney, Flux |
 | **Audits** (SEO, accessibility, GEO questions, content gap, topic clusters, competitors) | `auditSeo`, `auditAccessibility`, `auditContent` | AutoDudes audit infrastructure, reached through the AI Suite Server |
 
-The exact model list available to a given BE user depends on the AI-model permissions configured on their BE group in AI Suite. The model picks itself up automatically from the AI Suite settings; no extra config in MCP.
+The exact model list available to a given BE user depends on the AI-model permissions configured on their BE group in AI Suite. The model picks itself up automatically from the AI Suite settings; no extra config in MCP. Own models added in AI Suite (BYOM, permission `Byom`) are offered by the same tools: text models for metadata and translation, vision models for `generateFileMetadata`, image models for `generateImage`. An own model bound to a site is offered only when the call names a page of that site: `translatePage`, `translateRecord` (the record's page), `generateImage` with `pageId` and the model lists of `batchGenerateMetadata` and `batchTranslatePage` (their first page); tools without a page offer the own models on the root page only. Without a vision model, `generateFileMetadata` reports that none is available instead of falling back to a text model, and `batchGenerateFileMetadata` offers only its text-based option.
 
 Beyond the AI-powered tools above, MCP also ships **discovery and editing tools** (no model calls): `readRenderedPage` (the page as a visitor sees it, including plugin output; needs the `enable_mcp_rendered_page_read` flag, see [Per-tool permissions](#per-tool-permissions)), `readEditorialGuidelines` (the tone / target audience / style the editors configured for a page subtree), `listTables`, `readRecordSchema` (with per-field content kind, read-only and relation metadata), `listContentTypes`, `readChildren` (list a record's container/IRRE children), `readPageContent`, `readRecords`, `searchContent` (sweeps every page-bound table with a searchable text field, see [Which tables searchContent sweeps](#which-tables-searchcontent-sweeps); optional `rootPageId` to search one page subtree, single-`field` / `matchHtml` search), `previewRecords` (shows an old→new diff when editing), `writeRecords` (with optional `atomic:true` all-or-nothing batches), `copyRecords`, `moveRecords`, `deleteRecords`, `localizeRecord`, and the safe-edit tools `patchText` / `bulkReplaceText` for small text corrections without resending whole fields (they locate the match ignoring line-ending and spacing differences by default, since stored rich text keeps CRLF that no read shows verbatim; pass `normalizeWhitespace:false` to require a byte-exact match). Media references can be reused/swapped with `copyMediaReference` / `replaceMediaReference`.
 
@@ -71,7 +71,7 @@ Beyond the AI-powered tools above, MCP also ships **discovery and editing tools*
 
 - TYPO3 12.4.11 to 14.3.99
 - PHP 8.1+
-- `autodudes/ai-suite` `^12.26.0 || ^13.20.0 || ^14.8.0` (`ext_emconf`: `12.26.0-14.99.99`): required, and installed automatically. It provides the extension infrastructure, the BE-group permission model, the TYPO3 version-compatibility layer and shared services. An AI Suite **account, API key or credits** are a separate matter and only needed for the twelve server-side tools listed above.
+- `autodudes/ai-suite` `^12.28.0 || ^13.22.0 || ^14.10.0` (`ext_emconf`: `12.28.0-14.99.99`): required, and installed automatically. It provides the extension infrastructure, the BE-group permission model, the TYPO3 version-compatibility layer and shared services. An AI Suite **account, API key or credits** are a separate matter and only needed for the twelve server-side tools listed above.
 - `typo3/cms-reports` `^12.4.11 || ^13.4.1 || ^14.3.0`
 - `logiscape/mcp-sdk-php` `^2.0` (bundled for classic mode, see below)
 - `symfony/clock` `^6.4 || ^7.0 || ^8.0` (shipped by the TYPO3 core)
@@ -106,7 +106,7 @@ What differs from a Composer installation:
 
 ## Configuration
 
-All settings live under **Admin Tools → Settings → Extension Configuration → `ai_suite_mcp`**.
+All settings live under **Admin Tools → Settings → Extension Configuration → `ai_suite_mcp`**. Admins can set `enableMcp`, `mcpWriteMode` and `mcpAllowRawHtmlWrite` in a step of the AI Suite **Setup** area as well.
 
 | Setting | Default | Description |
 |---|---|---|
@@ -276,7 +276,7 @@ its dialog on:
 | `readOnlyHint` | Reads only, never writes | all `read*` / `list*` tools, `searchContent`, `previewRecords`, `compareWithLive` |
 | `idempotentHint` | Repeating the call changes nothing further | the same read tools, plus `replaceMediaReference` (repointing a reference at the same file twice leaves the same rows) |
 | `destructiveHint` | Removes or overwrites existing content, or writes to live where discarding a workspace does not undo it | `deleteRecords` (removes), `applyTaskResults` (replaces existing translations and metadata), `uploadMedia`, `moveFile`, `generateImage` (live in every write mode) |
-| `openWorldHint` | Reaches a system outside this TYPO3 | every tool that calls the AI Suite Server (the twelve credit-spending tools), plus `uploadMedia` |
+| `openWorldHint` | Reaches a system outside this TYPO3 | every tool that calls the AI Suite Server (the twelve credit-spending tools), plus `uploadMedia`; `readTaskStatus` refreshes from the server without carrying the hint |
 
 The three `audit*` tools are deliberately **neither** read-only **nor** idempotent: each call spends credits and stores its report in `tx_aisuite_audit_result`, so a client that runs read-only tools or retries without asking would otherwise start paid audits on its own. `readTaskStatus` stays read-only: it only refreshes the stored status of a batch from the server, free of charge, and repeating it changes nothing further.
 
@@ -450,7 +450,7 @@ over MCP, and there is no management scope at all. An unknown scope is ignored: 
 | `listContentTypes` | List available tt_content CTypes and valid colPos for a page; `includeContainers` adds the containers already on it |
 | `readFlexFormSchema` | Resolve the inner schema of a FlexForm field (default `tt_content.pi_flexform`), sheets, fields, types, select options. Pass `recordUid` or a `type` hint when the data structure depends on the record type |
 | `previewRecords` | Build a preview of a DataHandler operation without persisting; read-only, but requires `mcp:write` |
-| `readRecords` | Read records of a table: one by `uid`, all on a page (`pid`), a page subtree (`rootPageId`) or by exact-match `filters` |
+| `readRecords` | Read records of a table: one by `uid`, all on a page (`pid`), a page subtree (`rootPageId`) or by exact-match `filters`; a filter on `uid` or `pid` is refused with a pointer to the matching parameter, and so is a filter on an unknown field (naming the closest match) or on a field the user may not read; nothing is dropped silently |
 | `compareWithLive` | Diff workspace draft vs live (changed/added/removed fields; a move or reorder shows as a change of `pid` or `sorting`), requires a non-live workspace session |
 | `writeRecords` | Create / update records via DataHandler (workspace-aware). A top-level `table` fills in for entries that carry none, and a `translations` object writes the linked translations along with the record (see [Writing translations](#writing-translations)) |
 | `copyRecords` | Copy one or more records (`copies` array; one entry for a single copy) |
@@ -664,7 +664,7 @@ Both commands need `--user`; there is no default account. They refuse while `ena
 - leftover background task files under `var/mcp_tasks/` older than 30 days (task results now live in the database)
 - client registrations unused for 30 days that hold no active token
 
-Schedule it via the TYPO3 Scheduler or cron. How many session files are lying around is reported by
+Schedule it via the TYPO3 Scheduler or cron, at least hourly (see [Scheduled maintenance](#scheduled-maintenance)). How many session files are lying around is reported by
 `readServerInfo` and, for admins, as the *MCP Session Store* entry in the Reports module.
 
 ## Local stdio transport
@@ -723,7 +723,7 @@ works (`-i` required, **never `-t`**: a TTY corrupts JSON-RPC framing). For the 
 Claude-Desktop walkthrough see [`Connectors/claude-desktop.md`](Connectors/claude-desktop.md).
 
 **Security model.** stdio runs the tools as the given backend user; the per-tool scope and
-feature-flag checks apply as over HTTP, but the `enable_mcp_access` master flag is not checked.
+feature-flag checks apply as over HTTP, and the user's groups need the `enable_mcp_access` flag as well.
 And because the transport is a local pipe, it
 **bypasses OAuth, the HTTPS gate, per-token rate limiting, the request-body cap and the
 per-token credit budget** (`mcpMaxCreditsPerSession` is tracked per OAuth token, so over stdio it
@@ -766,7 +766,7 @@ Enforced by `McpServerMiddleware` and the OAuth endpoints:
 - **Refresh tokens rotate and have an end.** A reused refresh token revokes its whole lineage, a revoked lineage cannot be revived through the 30-second leeway for concurrent refreshes, an OAuth access token lives `mcpAccessTokenLifetimeMinutes` (60 by default) and is renewed through the refresh token, a connection left unused for longer than `mcpRefreshIdleDays` has to be authorized again, and no lineage outlives `mcpRefreshMaxLifetimeDays`. Revoking an access or a refresh token (`/aisuite-mcp/oauth/revoke`) ends the whole connection unless the request names a different `client_id` than the token's, and an authorization code presented twice revokes the tokens it was exchanged for.
 - **Scope + permission double check**: an OAuth scope alone is not sufficient; the BE user group must also carry the matching AI Suite feature flag.
 - **Raw markup is refused by default**: a write that would put HTML/JavaScript into an unfiltered [code editor field](#code-editor-fields) fails unless `mcpAllowRawHtmlWrite` is enabled.
-- **Reports module** surfaces misconfigurations: HTTP allowed, empty allowlists in production. Check **System → Reports → AI Suite MCP Security**.
+- **Reports module** surfaces misconfigurations: HTTP allowed, empty CORS or redirect allowlists in production, verbose logging in production, writes to live, rate limiting off and raw markup allowed. It also reports the session store and the last cleanup run. Check **System → Reports → AI Suite MCP Security**; it stays empty while `enableMcp` is off. Missing PHP extensions appear under **AI Suite MCP Environment**.
 
 ## Production deployment
 

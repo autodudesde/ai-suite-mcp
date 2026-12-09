@@ -113,6 +113,12 @@ class BatchGenerateFileMetadataTool extends AbstractAiTool
                 'createMetadata',
                 ['text'],
                 ['text' => 'AI models for file metadata generation'],
+                static fn (array $library): bool => LibraryService::isVisionLibrary($library),
+                $this->translateOrFallback(
+                    'hint.no_vision_model_batch',
+                    [],
+                    'No vision model is available, so Option 1 is not possible: file metadata needs a model that can see the image. Use Option 2, or ask an administrator to grant a vision model to your backend group.',
+                ),
             );
 
             foreach ($modelsResult->content as $content) {

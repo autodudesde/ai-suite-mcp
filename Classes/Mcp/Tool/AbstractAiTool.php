@@ -43,7 +43,7 @@ abstract class AbstractAiTool extends AbstractTool
      *
      * @throws \RuntimeException
      */
-    protected function sendAiRequest(string $endpoint, array $data, array $models = [], string $langIsoCode = '', string $prompt = ''): array
+    protected function sendAiRequest(string $endpoint, array $data, array $models = [], string $langIsoCode = '', string $prompt = '', int $pageId = 0): array
     {
         $this->assertCreditBudget();
 
@@ -54,6 +54,7 @@ abstract class AbstractAiTool extends AbstractTool
                 $prompt,
                 $langIsoCode,
                 $models,
+                pageId: $pageId,
             );
         } catch (\Throwable $e) {
             $this->logger->error('AI Suite Server request failed', [
@@ -350,8 +351,9 @@ abstract class AbstractAiTool extends AbstractTool
     }
 
     /**
-     * @param list<string>          $featureTypes
-     * @param array<string, string> $featureLabels
+     * @param list<string>                      $featureTypes
+     * @param array<string, string>             $featureLabels
+     * @param null|\Closure(array<mixed>): bool $required
      */
     protected function listAvailableModels(
         LibraryService $libraryService,
@@ -359,11 +361,15 @@ abstract class AbstractAiTool extends AbstractTool
         string $endpoint,
         array $featureTypes,
         array $featureLabels = [],
+        ?\Closure $required = null,
+        string $requiredMissing = '',
+        int $pageId = 0,
     ): CallToolResult {
         $librariesAnswer = $this->sendRequestService->sendLibrariesRequest(
             $libraryType,
             $endpoint,
             $featureTypes,
+            $pageId,
         );
 
         if ('Error' === $librariesAnswer->getType()) {
@@ -392,7 +398,9 @@ abstract class AbstractAiTool extends AbstractTool
         foreach ($featureTypes as $feature) {
             $responseKey = $keyMap[$feature] ?? ($feature.'Libraries');
             $libraries = $responseData[$responseKey] ?? [];
-            $filtered = $libraryService->prepareLibraries($libraries);
+            $filtered = $libraryService->prepareLibraries(null === $required
+                ? $libraries
+                : array_filter($libraries, static fn ($library): bool => is_array($library) && $required($library)));
 
             if (empty($filtered)) {
                 continue;
@@ -407,6 +415,10 @@ abstract class AbstractAiTool extends AbstractTool
                 ++$i;
             }
             $text .= "\n";
+        }
+
+        if (!$hasAny && '' !== $requiredMissing) {
+            return new CallToolResult([new TextContent($requiredMissing)]);
         }
 
         if (!$hasAny) {

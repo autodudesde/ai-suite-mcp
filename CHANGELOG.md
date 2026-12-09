@@ -8,6 +8,50 @@ Security fixes are listed under **Security** and published as
 [GitHub security advisories](https://github.com/autodudesde/ai-suite-mcp/security/advisories); see
 [SECURITY.md](SECURITY.md) for supported versions and how to report a vulnerability.
 
+## [0.14.0] - 2026-12-09
+
+### Added
+
+- Added an MCP step to the AI Suite setup wizard: enable the MCP server, choose whether changes arrive as a workspace draft or go live, and set the raw HTML option.
+- Extended the page-related tools (`translatePage`, `translateRecord`, `generateImage`, `batchGenerateMetadata`, `batchTranslatePage`) to pass the page on to the model selection, so own models bound to a site are offered there.
+
+### Changed
+
+- Changed the Reports warning to recommend running `ai-suite-mcp:cleanup` hourly instead of daily.
+
+### Fixed
+
+- Fixed `readRecords` silently dropping filters it could not apply (e.g. on `pid`, `uid`, misspelled or non-readable fields), which returned records of unrelated pages. Such filters are now refused with a hint.
+- Fixed `generateFileMetadata` and `batchGenerateFileMetadata` falling back to text models when no vision model is available. Both tools now report the missing vision model.
+- Fixed the missing translations of the hints for a missing vision model and an empty or unreachable model list.
+
+### Upgrade notes
+
+- Please clear all caches after updating.
+- Requires AI Suite 12.28.0, 13.22.0 or 14.10.0.
+
+## [0.13.1] - 2026-11-27
+
+### Added
+
+- Added a warning in the Reports module when the MCP cleanup (`ai-suite-mcp:cleanup`) has not run for two days, so expired OAuth tokens and old sessions no longer pile up unnoticed
+- Added a security policy, the CRA user information and secure configuration notes to the documentation and manufacturer contact details in composer.json and ext_emconf.php
+
+### Changed
+
+- Switched URL downloads in uploadMedia off by default: administrators enable them with `mcpMediaAllowUrlFetch`, while Base64 content and YouTube/Vimeo links keep working
+- `ClassicModeBundle::register()` now needs the extension directory only; calls that still pass a probe class keep working
+
+### Fixed
+
+- Fixed writeRecords for translated records: nested children such as images are created in the language of their parent, and translations take over the images of their origin
+- Fixed classic mode installations where another extension already ships one of the bundled packages: the bundle now fills only the gaps, so ChEddi reads Word and spreadsheet attachments again
+
+### Upgrade notes
+
+- Please clear all caches after updating.
+- URL downloads in uploadMedia are now off by default. If your agents upload media from remote URLs, enable `mcpMediaAllowUrlFetch` in the extension configuration.
+
 ## [0.13.0] - 2026-11-15
 
 ### Added

@@ -4,10 +4,10 @@ All notable changes to this project are documented here.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-Patch releases (`v1.7.X`) carry non-breaking bug fixes and minor features;
-minor releases (`v1.X`) carry breaking changes, major features, and expanded
-MCP protocol version support; a major release (`v2`) will align with a
-corresponding `v2` in the wider MCP SDK ecosystem. See
+Patch releases (`v2.0.X`) carry non-breaking bug fixes and minor features;
+minor releases (`v2.X`) carry breaking changes, major features, and expanded
+MCP protocol version support; a major release (`v3`) will align with a
+corresponding `v3` in the wider MCP SDK ecosystem. See
 [CONTRIBUTING.md](CONTRIBUTING.md) for the full versioning policy.
 
 This file was introduced during the v1.7.x series. Structured entries below cover
@@ -15,6 +15,105 @@ This file was introduced during the v1.7.x series. Structured entries below cove
 [Git tag history](https://github.com/logiscape/mcp-sdk-php/tags).
 
 ## [Unreleased]
+
+## [2.0.4]
+
+### Security
+
+- **The web client refuses cross-site browser requests, and no longer follows
+  or links non-web URLs from an MCP server**
+  ([GHSA-7j7g-rmhv-mp4w](https://github.com/logiscape/mcp-sdk-php/security/advisories/GHSA-7j7g-rmhv-mp4w)).
+  - Any web page the developer visited while the web client (`webclient/`)
+    was running could make their browser POST to `api/connect.php` and start
+    a stdio command of its choosing as the PHP user: a `text/plain` request
+    needs no CORS preflight, and no session was required. The JSON endpoints
+    (`api/connect.php`, `api/execute.php`, `api/complete.php`) now answer
+    `403` to a browser request sent on behalf of another site
+    (`Sec-Fetch-Site` other than `same-origin` or `none`, or, for browsers
+    without it, an `Origin` whose scheme, host or port differs from the
+    request's; the scheme honours `X-Forwarded-Proto` from a TLS-terminating
+    proxy). The web client's own pages and non-browser clients, which send
+    neither header, are unaffected.
+  - A malicious MCP server could set its `authorization_endpoint` to a
+    `javascript:` URL, which the web client navigated to, running script in
+    its page. 2.0.3 already rejects such metadata during discovery
+    ([GHSA-jgrx-28x5-cw94](https://github.com/logiscape/mcp-sdk-php/security/advisories/GHSA-jgrx-28x5-cw94));
+    `OAuthClient` now also refuses to build an authorization URL from an
+    `authorization_endpoint` that is not an absolute http(s) URL, throwing an
+    `OAuthException` before any callback handler sees it, and the web client
+    only navigates to, or links, `http`/`https` URLs from a server (the OAuth
+    redirect and the URL-mode elicitation link).
+
+Reported, with fixes, by Iefken.
+
+## [2.0.3]
+
+### Security
+
+- **`JwtTokenValidator` no longer re-fetches the JWKS without end for an
+  unknown `kid`**
+  ([GHSA-c22h-r2qm-v786](https://github.com/logiscape/mcp-sdk-php/security/advisories/GHSA-c22h-r2qm-v786)).
+  With RS256 and `jwksUri`, a token whose `kid` was not in the key set made
+  the validator refresh the JWKS and retry indefinitely. The lookup runs
+  before the signature check, so any unauthenticated request could keep a
+  PHP worker fetching the JWKS until a limit stopped it. A `kid` missing
+  from a cached set now causes one refresh (key rotation still works); a
+  `kid` missing from a set fetched in the same call causes none.
+- **`required_scope` is now enforced by exact scope match**
+  ([GHSA-378r-535v-xrp7](https://github.com/logiscape/mcp-sdk-php/security/advisories/GHSA-378r-535v-xrp7)).
+  The HTTP server checked the token's `scope` claim with a substring
+  search, so a token scoped `admin:read`, `readonly-admin`, `notadmin` or
+  `sysadmin` satisfied `required_scope: 'admin'`. Scopes are now compared as
+  whole space-delimited tokens (array-valued `scope` claims are also
+  accepted), and a `required_scope` listing several space-separated scopes
+  — or given as an array of strings — requires all of them. Any other
+  `required_scope` value (for example `true`, a number, or an array with a
+  non-string entry) is now rejected with an `InvalidArgumentException` when
+  the transport is configured, instead of being interpreted as a substring.
+- **The OAuth client only follows and opens `http`/`https` URLs**
+  ([GHSA-jgrx-28x5-cw94](https://github.com/logiscape/mcp-sdk-php/security/advisories/GHSA-jgrx-28x5-cw94)).
+  Authorization-server metadata from a malicious MCP server or
+  authorization server could set `authorization_endpoint` to an `ssh:`,
+  `smb:`, `file:` or custom-scheme URI, which `LoopbackCallbackHandler`
+  handed to `open`/`xdg-open`, launching that scheme's handler. Discovery
+  now requires the authorization-server issuer to be an absolute http(s)
+  URL before deriving any metadata URL from it, and rejects metadata whose
+  `issuer`, `authorization_endpoint`,
+  `token_endpoint`, `registration_endpoint`, `revocation_endpoint` or
+  `introspection_endpoint` is not an absolute http(s) URL; the metadata
+  fetcher refuses non-http(s) URLs (including server-supplied
+  `resource_metadata` and `authorization_servers` locations); both callback
+  handlers refuse a non-http(s) authorization URL; and every OAuth cURL
+  request is restricted to the HTTP and HTTPS protocols.
+- **`FileSessionStore` rejects session ids that are not safe file names**
+  ([GHSA-fxwf-7gvm-jfhp](https://github.com/logiscape/mcp-sdk-php/security/advisories/GHSA-fxwf-7gvm-jfhp)).
+  The raw `Mcp-Session-Id` header was embedded in the session file path
+  before authorization; on Windows, an unauthenticated request could load a
+  `*.json` file outside the session directory as a session and delete it
+  if it parsed as expired. Ids must now match `[A-Za-z0-9_-]{1,128}` (the
+  SDK issues 64-character hex ids); any other id is an unknown session.
+
+GHSA-378r-535v-xrp7, GHSA-jgrx-28x5-cw94 and GHSA-fxwf-7gvm-jfhp were
+reported by Mohammed Arief, and GHSA-c22h-r2qm-v786 by Iefken. Upgrading to
+this release is the fix; the `v1` line is end of life and will not be
+patched.
+
+### Fixed
+
+- `LoopbackCallbackHandler` now opens the browser on Windows. It ran
+  `start "<url>"`, which treats the quoted URL as a console window title,
+  and `escapeshellarg()` replaced every `%` and `!` with a space; the URL
+  is now passed unmodified to `rundll32 url.dll,FileProtocolHandler`
+  without a shell.
+
+### Changed
+
+- The `v1` line (`1.x` branch, final release `v1.7.5`) has reached end of
+  life and no longer receives fixes, including security fixes. `v2` is the
+  only supported line; it interoperates with every MCP spec revision `v1`
+  supported, and the [v1 → v2 migration guide](docs/migration-v2.md) covers
+  the upgrade. The support table in [SECURITY.md](SECURITY.md) is updated
+  accordingly.
 
 ## [2.0.2]
 

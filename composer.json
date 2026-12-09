@@ -21,14 +21,14 @@
     "docs": "https://www.autodudes.de/en/documentation/ai-suite-mcp",
     "security": "https://github.com/autodudesde/ai-suite-mcp/security/policy"
   },
-  "version": "0.13.1",
+  "version": "0.14.0",
   "keywords": [
     "TYPO3 CMS",
     "MCP",
     "Model Context Protocol"
   ],
   "require": {
-    "autodudes/ai-suite": "^12.26.0 || ^13.20.0 || ^14.8.0",
+    "autodudes/ai-suite": "^12.28.0 || ^13.22.0 || ^14.10.0",
     "typo3/cms-core": "^12.4.11 || ^13.4.1 || ^14.3.0",
     "typo3/cms-reports": "^12.4.11 || ^13.4.1 || ^14.3.0",
     "typo3/cms-workspaces": "^12.4.11 || ^13.4.1 || ^14.3.0",

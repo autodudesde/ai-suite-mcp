@@ -247,6 +247,70 @@
                 <source>Workspace %d</source>
                 <target>Workspace %d</target>
             </trans-unit>
+            <trans-unit id="mcp.onboarding.label">
+                <source>AI clients (MCP)</source>
+                <target>KI-Clients (MCP)</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.title">
+                <source>Connect AI clients such as Claude or ChatGPT?</source>
+                <target>KI-Clients wie Claude oder ChatGPT anbinden?</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.description">
+                <source>With the MCP server, your users work on TYPO3 content straight from an AI chat, with their own backend permissions.</source>
+                <target>Mit dem MCP-Server bearbeiten deine Benutzer TYPO3-Inhalte direkt aus einem KI-Chat heraus, mit ihren eigenen Backend-Rechten.</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.question.enable">
+                <source>Activate the MCP server</source>
+                <target>MCP-Server aktivieren</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.question.enable.description">
+                <source>While it is off, the MCP endpoint answers no request.</source>
+                <target>Solange er aus ist, beantwortet der MCP-Endpunkt keine Anfrage.</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.question.writeMode">
+                <source>How should changes arrive?</source>
+                <target>Wie sollen Änderungen ankommen?</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.option.workspace">
+                <source>As a draft first</source>
+                <target>Erst als Entwurf</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.option.workspace.description">
+                <source>Changes land in a workspace and go live only once someone publishes them.</source>
+                <target>Änderungen landen in einem Arbeitsbereich und gehen erst live, wenn jemand sie veröffentlicht.</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.option.live">
+                <source>Live right away</source>
+                <target>Direkt live</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.option.live.description">
+                <source>Changes are visible on the website immediately.</source>
+                <target>Änderungen sind sofort auf der Website sichtbar.</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.question.rawHtml">
+                <source>Allow HTML and JavaScript in code fields</source>
+                <target>HTML und JavaScript in Code-Feldern erlauben</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.question.rawHtml.description">
+                <source>Lets an AI client write markup into unfiltered code fields, which ends up on the website as it is. Only switch it on if you trust everyone who uses the MCP server.</source>
+                <target>Erlaubt einem KI-Client, Markup in ungefilterte Code-Felder zu schreiben, das unverändert auf der Website landet. Schalte das nur ein, wenn du allen vertraust, die den MCP-Server nutzen.</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.note.permission">
+                <source>Users additionally need the permission to use the MCP server. It is part of "Everything" in the users step, or you tick it under "Custom" in the area "AI clients (MCP)".</source>
+                <target>Die Benutzer brauchen zusätzlich das Recht, den MCP-Server zu nutzen. Es gehört zu „Alles“ im Schritt Benutzer, oder du setzt es unter „Eigene Auswahl“ im Bereich „KI-Clients (MCP)“.</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.summary.workspace">
+                <source>MCP server: on, changes arrive as a draft</source>
+                <target>MCP-Server: an, Änderungen kommen als Entwurf</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.summary.live">
+                <source>MCP server: on, changes go live right away</source>
+                <target>MCP-Server: an, Änderungen gehen direkt live</target>
+            </trans-unit>
+            <trans-unit id="mcp.onboarding.summary.off">
+                <source>MCP server: off</source>
+                <target>MCP-Server: aus</target>
+            </trans-unit>
         </body>
     </file>
 </xliff>

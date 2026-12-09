@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use AutoDudes\AiSuite\Events\AfterButtonBarGeneratedEvent;
+use AutoDudes\AiSuite\Events\CollectOnboardingStepsEvent;
 use AutoDudes\AiSuiteMcp\Compat\ClassicModeBundle;
 use AutoDudes\AiSuiteMcp\Controller\McpController;
 use AutoDudes\AiSuiteMcp\EventListener\McpButtonBarEventListener;
@@ -10,6 +11,7 @@ use AutoDudes\AiSuiteMcp\Mcp\Command\McpCleanupCommand;
 use AutoDudes\AiSuiteMcp\Mcp\Command\McpCreateTokenCommand;
 use AutoDudes\AiSuiteMcp\Mcp\Command\McpServerCommand;
 use AutoDudes\AiSuiteMcp\Mcp\Hooks\PasswordChangeHook;
+use AutoDudes\AiSuiteMcp\Onboarding\McpOnboardingStep;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\NativeClock;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -69,6 +71,13 @@ return function (ContainerConfigurator $configurator, ContainerBuilder $containe
         ->tag('event.listener', [
             'identifier' => 'ai-suite-mcp/button-bar',
             'event' => AfterButtonBarGeneratedEvent::class,
+        ])
+    ;
+
+    $services->set(McpOnboardingStep::class)
+        ->tag('event.listener', [
+            'identifier' => 'ai-suite-mcp/onboarding',
+            'event' => CollectOnboardingStepsEvent::class,
         ])
     ;
 };
